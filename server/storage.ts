@@ -1,37 +1,41 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type Conversion, type InsertConversion } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getConversion(id: string): Promise<Conversion | undefined>;
+  createConversion(conversion: InsertConversion): Promise<Conversion>;
+  updateConversion(id: string, updates: Partial<Conversion>): Promise<Conversion | undefined>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private conversions: Map<string, Conversion>;
 
   constructor() {
-    this.users = new Map();
+    this.conversions = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getConversion(id: string): Promise<Conversion | undefined> {
+    return this.conversions.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createConversion(insertConversion: InsertConversion): Promise<Conversion> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const conversion: Conversion = {
+      ...insertConversion,
+      id,
+      createdAt: new Date(),
+    };
+    this.conversions.set(id, conversion);
+    return conversion;
+  }
+
+  async updateConversion(id: string, updates: Partial<Conversion>): Promise<Conversion | undefined> {
+    const conversion = this.conversions.get(id);
+    if (!conversion) return undefined;
+
+    const updated = { ...conversion, ...updates };
+    this.conversions.set(id, updated);
+    return updated;
   }
 }
 
